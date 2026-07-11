@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mohamed · Recomp Nutrition Plan</title>
+<style>
+  :root{
+    --bg:#F6F4EF;
+    --card:#FFFFFF;
+    --ink:#17212B;
+    --ink-soft:#5A6672;
+    --ink-faint:#98A1AA;
+    --accent:#0A62AA;
+    --accent-deep:#084C85;
+    --accent-soft:#E7F0F9;
+    --kcal-bg:#FDF0E0; --kcal-tx:#B75E09;
+    --pro-bg:#FCE9EC;  --pro-tx:#C23A50;
+    --fat-bg:#E8F5EA;  --fat-tx:#2E7D45;
+    --carb-bg:#FBF3D9; --carb-tx:#9A7B12;
+    --line:#ECE8DF;
+    --shadow:0 2px 10px rgba(23,33,43,.06), 0 10px 30px rgba(23,33,43,.05);
+    --radius:22px;
+    --ok:#2E7D45;
+    font-family: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10161D;
+      --card:#1A222B;
+      --ink:#EDF1F5;
+      --ink-soft:#A7B2BD;
+      --ink-faint:#6B7681;
+      --accent:#5AA4E0;
+      --accent-deep:#0A62AA;
+      --accent-soft:#152C41;
+      --kcal-bg:#33260F; --kcal-tx:#F0A657;
+      --pro-bg:#361B21;  --pro-tx:#F08A9B;
+      --fat-bg:#16301D;  --fat-tx:#7CCB92;
+      --carb-bg:#332B10; --carb-tx:#E4C355;
+      --line:#28313B;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100dvh;
+    padding-bottom:128px; /* room for sticky bar */
+    background-image:radial-gradient(1200px 500px at 50% -220px, rgba(10,98,170,.10), transparent 60%);
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  /* ---------- HERO ---------- */
+  header{padding:26px 0 10px}
+  .brand{display:flex;align-items:center;justify-content:space-between}
+  .brand h1{font-size:26px;font-weight:800;letter-spacing:-.4px}
+  .brand h1 span{color:var(--accent)}
+  .pill-ar{font-size:12px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+  .sub{color:var(--ink-soft);font-size:13.5px;margin-top:4px}
+
+  .hero{
+    margin-top:14px;
+    background:linear-gradient(135deg, var(--accent-deep), var(--accent) 70%, #2F86C9);
+    border-radius:var(--radius);
+    color:#fff;
+    padding:18px 18px 16px;
+    box-shadow:0 14px 34px rgba(10,98,170,.28);
+    position:relative;overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .hero::before{content:"";position:absolute;right:-30px;bottom:-90px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .hero .goal{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;font-weight:700}
+  .hero .big{font-size:21px;font-weight:800;margin-top:3px;letter-spacing:-.2px}
+  .hero .meta{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap;font-size:12.5px;opacity:.95}
+  .hero .meta b{font-weight:800}
+
+  /* day toggle */
+  .daytoggle{
+    margin-top:14px;display:flex;background:rgba(255,255,255,.16);
+    border-radius:14px;padding:4px;position:relative;z-index:2;
+  }
+  .daytoggle button{
+    flex:1;border:0;background:transparent;color:#fff;font-family:inherit;
+    font-size:14px;font-weight:700;padding:10px 6px;border-radius:11px;cursor:pointer;
+    transition:all .25s ease;opacity:.75;
+  }
+  .daytoggle button.active{background:#fff;color:var(--accent-deep);opacity:1;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+
+  /* timeline */
+  .timeline{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 4px;scrollbar-width:none}
+  .timeline::-webkit-scrollbar{display:none}
+  .tstep{
+    flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:8px 13px;font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:7px;
+    white-space:nowrap;box-shadow:var(--shadow);
+  }
+  .tstep b{color:var(--ink);font-weight:700}
+  .tstep.train-only{display:none}
+  body[data-day="train"] .tstep.train-only{display:flex}
+  .tstep .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
+  /* ---------- SECTIONS ---------- */
+  .section{margin-top:26px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .sec-head h2{font-size:13px;letter-spacing:2.4px;font-weight:800;color:var(--ink-faint);text-transform:uppercase}
+  .sec-head .rule{flex:1;height:1px;background:var(--line)}
+  .sec-head .time{font-size:11.5px;color:var(--ink-faint);font-weight:600}
+
+  .card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px 18px 14px;border:1px solid var(--line);
+  }
+  .meal-title{font-size:18.5px;font-weight:800;letter-spacing:-.2px;line-height:1.3}
+  .meal-ar{font-size:13px;color:var(--ink-faint);margin-top:3px;direction:rtl;text-align:left}
+
+  .chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:13px;font-weight:700;border-radius:10px;padding:6px 11px;
+    transition:transform .15s ease;
+  }
+  .chip.kcal{background:var(--kcal-bg);color:var(--kcal-tx)}
+  .chip.pro {background:var(--pro-bg);color:var(--pro-tx)}
+  .chip.fat {background:var(--fat-bg);color:var(--fat-tx)}
+  .chip.carb{background:var(--carb-bg);color:var(--carb-tx)}
+  .chip .lbl{font-weight:800;font-size:12px;opacity:.75}
+  .chip.pulse{transform:scale(1.08)}
+
+  /* variant select */
+  .variant{
+    margin-top:14px;position:relative;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--bg);
+  }
+  .variant select{
+    appearance:none;-webkit-appearance:none;width:100%;border:0;background:transparent;
+    font-family:inherit;font-size:15px;font-weight:600;color:var(--ink);
+    padding:13px 44px 13px 15px;border-radius:14px;cursor:pointer;
+  }
+  .variant::after{
+    content:"";position:absolute;right:16px;top:50%;transform:translateY(-70%) rotate(45deg);
+    width:8px;height:8px;border-right:2.2px solid var(--ink-faint);border-bottom:2.2px solid var(--ink-faint);
+    pointer-events:none;
+  }
+  .vcount{position:absolute;right:38px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--ink-faint);pointer-events:none;font-weight:600}
+
+  /* recipe expand */
+  details{margin-top:12px;border-top:1px solid var(--line);padding-top:2px}
+  summary{
+    list-style:none;cursor:pointer;color:var(--accent);font-weight:700;font-size:14.5px;
+    padding:10px 0 6px;display:flex;align-items:center;gap:6px;user-select:none;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .tri{display:inline-block;transition:transform .2s ease;font-size:11px}
+  details[open] summary .tri{transform:rotate(180deg)}
+  .recipe{
+    background:var(--bg);border-radius:14px;padding:13px 15px;font-size:14.5px;line-height:1.65;color:var(--ink);
+  }
+  .recipe ul{list-style:none}
+  .recipe li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+  .recipe li .g{color:var(--accent);font-weight:700;white-space:nowrap}
+  .benefit{
+    margin-top:10px;font-size:13px;color:var(--ink-soft);font-style:italic;line-height:1.6;
+    border-top:1px dashed var(--line);padding-top:10px;
+  }
+  .swapnote{margin-top:8px;font-size:12.5px;color:var(--kcal-tx);background:var(--kcal-bg);border-radius:10px;padding:8px 11px;line-height:1.5}
+
+  /* extras / rules */
+  .rules{display:grid;gap:10px}
+  .rule-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:13px 15px;font-size:14px;line-height:1.6;color:var(--ink);
+    display:flex;gap:11px;box-shadow:var(--shadow);
+  }
+  .rule-card .ico{font-size:18px;line-height:1.4}
+  .rule-card b{font-weight:800}
+  .rule-card small{color:var(--ink-soft)}
+
+  /* ---------- STICKY TOTALS ---------- */
+  .totals{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--bg) 65%, transparent);
+    pointer-events:none;
+  }
+  .totals .bar{
+    pointer-events:auto;max-width:560px;margin:0 auto;
+    background:#122B41;color:#fff;border-radius:20px;
+    padding:12px 16px 13px;box-shadow:0 12px 34px rgba(9,30,48,.45);
+    border:1px solid rgba(255,255,255,.08);
+  }
+  @media (prefers-color-scheme: dark){ .totals .bar{background:#0D2033} }
+  .totals .toprow{display:flex;justify-content:space-between;align-items:baseline}
+  .totals .kbig{font-size:19px;font-weight:800}
+  .totals .kbig small{font-size:12px;font-weight:600;opacity:.7}
+  .totals .status{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;opacity:.85}
+  .totals .status.ok{color:#7CE39A}
+  .mrow{display:flex;gap:10px;margin-top:9px}
+  .m{flex:1}
+  .m .t{display:flex;justify-content:space-between;font-size:11px;font-weight:700;opacity:.85;margin-bottom:4px}
+  .m .track{height:6px;border-radius:6px;background:rgba(255,255,255,.16);overflow:hidden}
+  .m .fill{height:100%;border-radius:6px;transition:width .35s ease;width:0}
+  .m.pro .fill{background:#F08A9B}
+  .m.fat .fill{background:#7CCB92}
+  .m.carb .fill{background:#E4C355}
+  .m.pro .fill.done{background:#7CE39A}
+
+  footer{margin-top:30px;padding:8px 4px 6px;color:var(--ink-faint);font-size:11.5px;text-align:center;line-height:1.7}
+
+  /* entrance animation */
+  .section,.hero,.timeline{animation:rise .5s ease both}
+  .section:nth-of-type(1){animation-delay:.05s}
+  .section:nth-of-type(2){animation-delay:.1s}
+  .section:nth-of-type(3){animation-delay:.15s}
+  .section:nth-of-type(4){animation-delay:.2s}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body data-day="train">
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <h1>Recomp<span>+</span> Plan</h1>
+      <span class="pill-ar">خطة التغذية 🍽️</span>
+    </div>
+    <div class="sub">Mohamed · 23 · 166.5 cm · built from InBody 15.02.2026</div>
+
+    <div class="hero">
+      <div class="goal">Body Recomposition</div>
+      <div class="big">25.5% → ~17% body fat · keep &amp; build muscle</div>
+      <div class="meta">
+        <span>🔥 <b id="tgt-kcal">2,000</b> kcal</span>
+        <span>🥩 <b>145 g</b> protein</span>
+        <span>🫒 <b>~60 g</b> fat</span>
+        <span>🍚 <b id="tgt-carb">~215 g</b> carbs</span>
+      </div>
+      <div class="daytoggle" role="tablist">
+        <button id="btn-train" class="active" onclick="setDay('train')">🏋️ Training day ×5</button>
+        <button id="btn-rest" onclick="setDay('rest')">😌 Rest day ×2</button>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tstep"><span class="dot"></span><b>~10:00</b> Breakfast</div>
+      <div class="tstep"><span class="dot"></span><b>~15:30</b> Lunch</div>
+      <div class="tstep train-only"><span class="dot"></span><b>~20:00</b> Shake + ☕</div>
+      <div class="tstep train-only"><span class="dot"></span><b>~21:00</b> Workout 💪</div>
+      <div class="tstep"><span class="dot"></span><b>~22:30</b> Dinner</div>
+    </div>
+  </header>
+
+  <div id="meals"></div>
+
+  <div class="section">
+    <div class="sec-head"><h2>Daily Rules</h2><div class="rule"></div></div>
+    <div class="rules">
+      <div class="rule-card"><span class="ico">💧</span><div><b>Water: 3 liters minimum.</b> First glass right after waking. <small>الميه أهم مكمل عندك</small></div></div>
+      <div class="rule-card"><span class="ico">☕</span><div><b>Black coffee 30–45 min pre-workout.</b> Zero calories, free performance. No sugar — use the shake for sweetness.</div></div>
+      <div class="rule-card"><span class="ico">🧂</span><div><b>Salt and spices are free.</b> Season everything — this plan should taste good or you won't follow it.</div></div>
+      <div class="rule-card"><span class="ico">⚖️</span><div><b>Weigh in every morning, judge the weekly average.</b> Expect −0.3 to −0.4 kg/week. If two flat weeks pass, cut rice/potatoes by 25% on rest days only.</div></div>
+      <div class="rule-card"><span class="ico">🔁</span><div><b>Retest InBody every 6–8 weeks.</b> Success = PBF ↓ and SMM steady/up. The scale alone lies during recomp.</div></div>
+    </div>
+  </div>
+
+  <footer>
+    Targets: training 2,000 kcal · rest 1,800 kcal · protein 145 g fixed.<br>
+    Macros computed per-gram from standard food data + Evolve label (130 kcal / 25 P per 33 g scoop).<br>
+    Pairs with <b>Belghamdi Splits – Dumbbell 5 Day</b>. General fitness guidance, not medical advice.
+  </footer>
+</div>
+
+<!-- sticky totals -->
+<div class="totals">
+  <div class="bar">
+    <div class="toprow">
+      <div class="kbig"><span id="sum-kcal">0</span> <small>/ <span id="sum-kcal-t">2000</span> kcal</small></div>
+      <div class="status" id="sum-status">select meals</div>
+    </div>
+    <div class="mrow">
+      <div class="m pro"><div class="t"><span>P</span><span><span id="sum-p">0</span>/<span id="tp">145</span></span></div><div class="track"><div class="fill" id="bar-p"></div></div></div>
+      <div class="m fat"><div class="t"><span>F</span><span><span id="sum-f">0</span>/<span id="tf">60</span></span></div><div class="track"><div class="fill" id="bar-f"></div></div></div>
+      <div class="m carb"><div class="t"><span>C</span><span><span id="sum-c">0</span>/<span id="tc">215</span></span></div><div class="track"><div class="fill" id="bar-c"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ FOOD DATABASE ============
+   per 100 g raw unless noted; unit foods flagged */
+const F = {
+  egg:        {n:"Eggs",              ar:"بيض",            unit:"egg",  k:72,  p:6.3, f:5.0, c:0.4},
+  chicken:    {n:"Chicken breast (raw)", ar:"صدور فراخ",   k:110, p:23,  f:1.5, c:0},
+  steak:      {n:"Beef steak, lean (raw)", ar:"ستيك لحمة", k:150, p:21,  f:7,   c:0},
+  kofta:      {n:"Kofta mince (raw)", ar:"كفتة",           k:240, p:17,  f:19,  c:1},
+  fish:       {n:"White fish (raw)",  ar:"سمك",            k:96,  p:20,  f:2,   c:0},
+  tuna:       {n:"Tuna, drained",     ar:"تونة مصفاة",     k:105, p:24,  f:1,   c:0},
+  rice:       {n:"White rice (dry)",  ar:"رز (ناشف)",      k:360, p:7,   f:0.6, c:79},
+  riceflour:  {n:"Rice flour",        ar:"دقيق رز",        k:366, p:6,   f:1.4, c:80},
+  cerelac:    {n:"Cerelac wheat",     ar:"سيريلاك",        k:418, p:15,  f:9,   c:67},
+  toast:      {n:"Brown toast",       ar:"توست بني",       unit:"slice",k:69, p:3.6, f:1.1, c:11.3},
+  potato:     {n:"Potatoes (raw)",    ar:"بطاطس",          k:77,  p:2,   f:0.1, c:17},
+  milk:       {n:"Full-fat milk",     ar:"لبن كامل",       k:61,  p:3.2, f:3.3, c:4.8}, // per 100 ml
+  yogurt:     {n:"Greek yogurt",      ar:"زبادي يوناني",   k:97,  p:9,   f:5,   c:4},
+  whey:       {n:"Evolve whey",       ar:"واي ايفولف",     unit:"scoop",k:130,p:25, f:2,  c:3},
+  oil:        {n:"Olive oil",         ar:"زيت زيتون",      k:884, p:0,   f:100, c:0},
+  pb:         {n:"Peanut butter",     ar:"زبدة فول سوداني",k:590, p:25,  f:50,  c:20},
+  blueberry:  {n:"Blueberries",       ar:"توت أزرق",       k:57,  p:0.7, f:0.3, c:14},
+  honey:      {n:"Honey",             ar:"عسل",            k:304, p:0.3, f:0,   c:82},
+  carrot:     {n:"Carrots",           ar:"جزر",            k:41,  p:0.9, f:0.2, c:10},
+  zucchini:   {n:"Zucchini",          ar:"كوسة",           k:17,  p:1.2, f:0.3, c:3},
+  vegmix:     {n:"Carrot + zucchini mix", ar:"خضار سوتيه", k:29,  p:1,   f:0.2, c:6.5},
+};
+
+/* recipe item: [foodKey, trainGrams, restGrams]  (units for unit foods) */
+const MEALS = [
+ {slot:"Breakfast", time:"~10:00", variants:[
+  {t:"Protein Cream of Rice", ar:"كريمة الرز بالواي بتاعتك",
+   items:[["riceflour",60,55],["whey",1,1],["blueberry",80,80],["pb",14,14]],
+   how:"Rice flour + water 1:5, whisk on low heat till creamy. Blueberries on top. Mix the whey scoop with a little water into your sauce and pour over. Finish with the peanut butter drizzle.",
+   why:"Your signature breakfast, kept — fast-digesting carbs + 32g protein to break the overnight fast. الفطار بتاعك زي ما هو بس محسوب"},
+  {t:"Cerelac Power Bowl", ar:"سيريلاك بالواي",
+   items:[["cerelac",60,45],["whey",1,1],["milk",150,120]],
+   how:"Mix Cerelac with hot milk, let it thicken 2 min, stir the whey in last (off the heat so it doesn't clump).",
+   why:"The classic Egyptian lifter bowl — fortified with 19 vitamins, and the whey turns baby cereal into a 39g-protein meal."},
+  {t:"Scrambled Eggs & Toast", ar:"بيض سكرامبلد وتوست",
+   items:[["egg",3,3],["toast",2,2],["oil",5,5],["carrot",100,100]],
+   how:"Scramble the eggs in olive oil on low heat, keep them soft. Toast on the side, carrot sticks raw.",
+   why:"Lower-carb option — best kept for rest days. Complete amino acids from whole eggs."},
+  {t:"Greek Yogurt Crunch Bowl", ar:"طبق زبادي يوناني",
+   items:[["yogurt",250,250],["cerelac",30,25],["honey",15,10],["blueberry",50,50]],
+   how:"Yogurt in a bowl, sprinkle dry Cerelac on top like granola, add blueberries, drizzle honey.",
+   why:"Cold, zero cooking, gut-friendly. Casein in yogurt digests slowly and keeps you full till lunch."},
+  {t:"Blueberry Whey Pancakes", ar:"بان كيك التوت بالواي",
+   items:[["riceflour",50,40],["egg",1,1],["whey",1,1],["milk",50,50],["blueberry",40,40],["honey",10,7]],
+   how:"Whisk flour + egg + milk + half the whey into a batter, cook 3 small pancakes on non-stick. Mix remaining whey with water as the syrup, top with berries + honey.",
+   why:"Weekend-feel breakfast that still hits 36g protein. Rice flour makes naturally gluten-free pancakes."},
+  {t:"French Toast (Protein)", ar:"فرنش توست",
+   items:[["toast",3,2],["egg",2,2],["milk",50,50],["honey",15,10]],
+   how:"Beat eggs with milk, soak the toast, pan-fry till golden. Honey on top.",
+   why:"Uses what you already have for a café-style morning — pair with coffee."},
+  {t:"Eggs & Potato Skillet", ar:"طاسة بيض وبطاطس",
+   items:[["egg",3,3],["potato",250,200],["oil",7,6],["zucchini",100,100]],
+   how:"Cube and pan-fry the potatoes in the oil till crisp, push aside, crack the eggs in, season hard.",
+   why:"The heartiest option — save it for the hungriest mornings. Potassium from potatoes helps training pumps."},
+ ]},
+ {slot:"Lunch", time:"~15:30", variants:[
+  {t:"Grilled Chicken + Rice + Veg", ar:"فراخ مشوية ورز وخضار",
+   items:[["chicken",200,200],["rice",80,70],["vegmix",200,200],["oil",10,10]],
+   how:"Season chicken well (salt, pepper, paprika, garlic), grill or pan-sear. Rice cooked normally — weigh it dry. Sauté the veg in the oil.",
+   why:"Your anchor meal: 54g protein and the biggest carb load of the day, ~5h before training. وجبة الأساس"},
+  {t:"Steak + Potatoes", ar:"ستيك وبطاطس",
+   items:[["steak",180,180],["potato",400,300],["oil",5,5],["zucchini",150,150]],
+   how:"Sear steak 2–3 min per side, rest it 5 min. Potatoes boiled/baked or air-style in the oven.",
+   why:"Red meat brings creatine, iron and B12 — genuinely useful on a recomp. Weigh steak raw."},
+  {t:"Kofta + Rice", ar:"كفتة ورز",
+   items:[["kofta",150,130],["rice",70,50],["vegmix",200,200]],
+   how:"Grill the kofta (oven or pan, no added oil — it has plenty). Rice + sautéed veg on the side.",
+   why:"The flavor day. Kofta runs fatty, so portions are tighter here.",
+   swap:"⚠️ Higher-fat meal — on kofta days pick a lean dinner (tuna or chicken) and skip added oil elsewhere."},
+  {t:"Fish + Rice", ar:"سمك ورز",
+   items:[["fish",250,220],["rice",80,60],["vegmix",200,200],["oil",7,6]],
+   how:"White fish baked or pan-seared with lemon + cumin. If it's salmon that day: use 150g and skip the olive oil.",
+   why:"Leanest protein on the list → the biggest plate for the fewest calories. Omega-3s if salmon."},
+  {t:"Chicken–Potato Tray", ar:"صينية فراخ وبطاطس",
+   items:[["chicken",200,200],["potato",400,300],["oil",8,7],["carrot",100,100]],
+   how:"Everything in one oven tray: chicken + potato wedges + carrots, olive oil + spices, 200°C for ~35 min.",
+   why:"One-tray, zero effort, huge volume — potatoes are the most filling carb per calorie."},
+  {t:"Tuna Rice Bowl", ar:"طبق تونة ورز",
+   items:[["tuna",170,170],["rice",75,55],["vegmix",150,150],["oil",10,8]],
+   how:"2 drained cans over rice, veg mixed through, olive oil + lemon + black pepper as dressing.",
+   why:"5-minute lunch for busy days — no cooking beyond the rice."},
+  {t:"Steak + Rice", ar:"ستيك ورز",
+   items:[["steak",180,180],["rice",75,55],["zucchini",150,150],["oil",5,5]],
+   how:"Slice the steak into strips after resting, serve over the rice with sautéed zucchini.",
+   why:"Same steak benefits, rice instead of potatoes for variety."},
+ ]},
+ {slot:"Workout Shake", time:"T: ~20:00 pre-workout · R: anytime", variants:[
+  {t:"Whey + Milk", ar:"واي باللبن",
+   items:[["whey",1,1],["milk",300,200]],
+   how:"Shake it 45–60 min before training with your pre-workout coffee. On rest days any time of day, smaller milk pour.",
+   why:"35g protein entering the workout window — the milk slows digestion so it carries you through the session."},
+  {t:"Whey + Water (leanest)", ar:"واي بالمية",
+   items:[["whey",1,1]],
+   how:"One scoop, cold water, done.",
+   why:"The rest-day default — full protein hit for only 130 kcal, leaves calories free for real food."},
+  {t:"Whey + Honey (fast fuel)", ar:"واي بالعسل",
+   items:[["whey",1,1],["honey",20,10]],
+   how:"Scoop + water + honey stirred in. Use when you feel flat/low-energy before training.",
+   why:"Honey = fast glucose right before lifting — cheap pre-workout fuel."},
+  {t:"Yogurt Whey Cup", ar:"كوب زبادي بالواي",
+   items:[["yogurt",150,150],["whey",1,1]],
+   how:"Stir the scoop straight into the yogurt — it becomes a thick protein mousse.",
+   why:"38g protein you can eat with a spoon. Great when you're bored of drinking shakes."},
+ ]},
+ {slot:"Dinner", time:"~22:30 · post-workout", variants:[
+  {t:"Chicken + Rice (post-WO)", ar:"فراخ ورز بعد التمرين",
+   items:[["chicken",180,160],["rice",70,60],["vegmix",150,150],["oil",5,5]],
+   how:"Cook it before you train so it's waiting for you. Reheat, eat within an hour of finishing.",
+   why:"The default post-workout plate: 48g protein + carbs to refill what the session burned."},
+  {t:"Steak + Mashed Potatoes", ar:"ستيك وبطاطس مهروسة",
+   items:[["steak",150,150],["potato",350,250],["milk",50,50],["zucchini",150,150]],
+   how:"Mash the boiled potatoes with the milk splash + salt. Steak seared, rested, sliced over it.",
+   why:"Recovery comfort food — creatine from the beef on top of your training stimulus."},
+  {t:"Fish + Potatoes", ar:"سمك وبطاطس",
+   items:[["fish",250,220],["potato",350,250],["oil",7,6],["carrot",100,100]],
+   how:"Bake fish + potato wedges together on one tray, lemon over everything at the end.",
+   why:"Biggest plate volume for the calories — best when post-workout hunger is serious."},
+  {t:"Tuna Toast Melts", ar:"سندوتشات تونة",
+   items:[["tuna",170,170],["toast",3,2],["yogurt",50,50],["vegmix",100,100]],
+   how:"Mix tuna with the yogurt spoon (your mayo replacement) + black pepper, pile on toast, 5 min in a hot oven.",
+   why:"Fastest dinner in the plan — 56g protein in under 10 minutes, perfect for late nights."},
+  {t:"Kofta + Rice (light)", ar:"كفتة ورز (خفيفة)",
+   items:[["kofta",100,100],["rice",60,45],["vegmix",150,150],["yogurt",100,100]],
+   how:"Small kofta portion grilled, rice, and the yogurt as a cool side sauce.",
+   why:"Kofta craving handled at night without blowing the fat budget.",
+   swap:"⚠️ If lunch was also kofta, swap this for the tuna or chicken dinner."},
+  {t:"Eggs + Toast + Yogurt", ar:"بيض وتوست وزبادي",
+   items:[["egg",3,3],["toast",2,2],["yogurt",150,150],["honey",10,7]],
+   how:"Any eggs you like + toast; yogurt with the honey drizzle as dessert.",
+   why:"The lazy-night safety net — zero real cooking, still 40g protein. Best on rest days."},
+  {t:"Chicken Toast Sandwiches", ar:"سندوتشات فراخ",
+   items:[["chicken",150,150],["toast",3,2],["yogurt",100,100],["vegmix",100,100]],
+   how:"Shredded or sliced chicken + yogurt-pepper sauce + veg in toasted bread.",
+   why:"Post-workout carbs and protein in sandwich form — easy to eat even when tired."},
+ ]},
+];
+
+/* ============ ENGINE ============ */
+const state = {day:"train", sel:MEALS.map(()=>0)};
+
+function macros(items, day){
+  let k=0,p=0,f=0,c=0;
+  for(const [key,tg,rg] of items){
+    const fd=F[key], amt = day==="train"?tg:rg;
+    const mult = fd.unit ? amt : amt/100;
+    k+=fd.k*mult; p+=fd.p*mult; f+=fd.f*mult; c+=fd.c*mult;
+  }
+  return {k:Math.round(k), p:Math.round(p), f:Math.round(f), c:Math.round(c)};
+}
+function itemLine([key,tg,rg], day){
+  const fd=F[key], amt = day==="train"?tg:rg;
+  let q;
+  if(fd.unit) q = amt+" "+fd.unit+(amt>1?"s":"");
+  else if(key==="milk") q = amt+" ml";
+  else q = amt+" g";
+  return `<li><span>${fd.n} · <span dir="rtl">${fd.ar}</span></span><span class="g">${q}</span></li>`;
+}
+
+const TGT = {train:{k:2000,p:145,f:60,c:215}, rest:{k:1800,p:145,f:60,c:165}};
+
+function render(){
+  const day=state.day;
+  const root=document.getElementById("meals");
+  root.innerHTML = MEALS.map((m,mi)=>{
+    const v=m.variants[state.sel[mi]];
+    const mac=macros(v.items,day);
+    return `
+    <div class="section">
+      <div class="sec-head"><h2>${m.slot}</h2><div class="rule"></div><span class="time">${m.time}</span></div>
+      <div class="card">
+        <div class="meal-title">${v.t}</div>
+        <div class="meal-ar">${v.ar}</div>
+        <div class="chips">
+          <span class="chip kcal">🔥 ${mac.k}</span>
+          <span class="chip pro"><span class="lbl">P</span> ${mac.p}</span>
+          <span class="chip fat"><span class="lbl">F</span> ${mac.f}</span>
+          <span class="chip carb"><span class="lbl">C</span> ${mac.c}</span>
+        </div>
+        <div class="variant">
+          <select onchange="pick(${mi},this.value)" aria-label="${m.slot} variant">
+            ${m.variants.map((vv,vi)=>`<option value="${vi}" ${vi===state.sel[mi]?"selected":""}>${vv.t}</option>`).join("")}
+          </select>
+          <span class="vcount">${state.sel[mi]+1}/${m.variants.length}</span>
+        </div>
+        <details>
+          <summary>Recipe &amp; Benefits <span class="tri">▼</span></summary>
+          <div class="recipe">
+            <ul>${v.items.map(it=>itemLine(it,day)).join("")}</ul>
+            <div style="margin-top:8px">${v.how}</div>
+            <div class="benefit">${v.why}</div>
+            ${v.swap?`<div class="swapnote">${v.swap}</div>`:""}
+          </div>
+        </details>
+      </div>
+    </div>`;
+  }).join("");
+  totals();
+}
+
+function pick(mi,vi){ state.sel[mi]=+vi; render(); }
+
+function setDay(d){
+  state.day=d;
+  document.body.dataset.day=d;
+  document.getElementById("btn-train").classList.toggle("active",d==="train");
+  document.getElementById("btn-rest").classList.toggle("active",d==="rest");
+  document.getElementById("tgt-kcal").textContent=TGT[d].k.toLocaleString();
+  document.getElementById("tgt-carb").textContent="~"+TGT[d].c+" g";
+  render();
+}
+
+function totals(){
+  const day=state.day, t=TGT[day];
+  let k=0,p=0,f=0,c=0;
+  MEALS.forEach((m,mi)=>{ const mac=macros(m.variants[state.sel[mi]].items,day); k+=mac.k;p+=mac.p;f+=mac.f;c+=mac.c; });
+  document.getElementById("sum-kcal").textContent=k.toLocaleString();
+  document.getElementById("sum-kcal-t").textContent=t.k.toLocaleString();
+  document.getElementById("sum-p").textContent=p;
+  document.getElementById("sum-f").textContent=f;
+  document.getElementById("sum-c").textContent=c;
+  document.getElementById("tp").textContent=t.p;
+  document.getElementById("tf").textContent=t.f;
+  document.getElementById("tc").textContent=t.c;
+  const bp=document.getElementById("bar-p");
+  bp.style.width=Math.min(100,p/t.p*100)+"%";
+  bp.classList.toggle("done",p>=140);
+  document.getElementById("bar-f").style.width=Math.min(100,f/t.f*100)+"%";
+  document.getElementById("bar-c").style.width=Math.min(100,c/t.c*100)+"%";
+  const st=document.getElementById("sum-status");
+  const dev=Math.abs(k-t.k);
+  if(p>=140 && dev<=120){ st.textContent="✓ on target"; st.classList.add("ok"); }
+  else if(p<140){ st.textContent="protein low"; st.classList.remove("ok"); }
+  else { st.textContent=(k>t.k?"+":"−")+dev+" kcal vs target"; st.classList.remove("ok"); }
+}
+
+render();
+</script>
+</body>
+</html>
